@@ -32,7 +32,36 @@ resources:
             - task_key: run_medallion
           notebook_task:
             notebook_path: ./tests/check_mrr.sql.dbquery.ipynb
-
+    run_m2_batch:
+      name: saas-revenue-m2-batch
+      tasks:
+        - task_key: gen_stripe
+          notebook_task:
+            notebook_path: ./src/generator/stripe_events.ipynb
+        - task_key: gen_salesforce
+          notebook_task:
+            notebook_path: ./src/generator/salesforce_opps.ipynb
+        - task_key: gen_usage
+          notebook_task:
+            notebook_path: ./src/generator/usage_events.ipynb
+        - task_key: run_medallion
+          depends_on:
+            - task_key: gen_stripe
+            - task_key: gen_salesforce
+            - task_key: gen_usage
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.medallion_pipeline.id}
+        - task_key: validate_mrr
+          depends_on:
+            - task_key: run_medallion
+          notebook_task:
+            notebook_path: ./tests/check_mrr.sql.dbquery.ipynb
+        - task_key: validate_movements
+          depends_on:
+            - task_key: run_medallion
+          notebook_task:
+            notebook_path: ./tests/check_movements.sql.dbquery.ipynb
+            
 targets:
   dev:
     mode: development
