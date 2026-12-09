@@ -15,3 +15,25 @@ resources:
             path: ./src/pipeline/silver.ipynb
         - notebook:
             path: ./src/pipeline/gold.ipynb
+  jobs:
+    run_m1_batch:
+      name: saas-revenue-m1-batch
+      tasks:
+        - task_key: generate_events
+          notebook_task:
+            notebook_path: ./src/generator/stripe_events.ipynb
+        - task_key: run_medallion
+          depends_on:
+            - task_key: generate_events
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.medallion_pipeline.id}
+        - task_key: validate_mrr
+          depends_on:
+            - task_key: run_medallion
+          notebook_task:
+            notebook_path: ./tests/check_mrr.sql.dbquery.ipynb
+
+targets:
+  dev:
+    mode: development
+    default: true
