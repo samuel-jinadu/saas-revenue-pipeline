@@ -1,0 +1,17 @@
+bundle:
+  name: saas-revenue-pipeline
+
+resources:
+  pipelines:
+    medallion_pipeline:
+      name: saas-revenue-medallion
+      catalog: workspace
+      schema: revenue_ops
+      serverless: true
+      libraries:
+        - notebook:
+            path: ./src/pipeline/bronze.ipynb
+        - notebook:
+            path: ./src/pipeline/silver.ipynb
+        - notebook:
+            path: ./src/pipeline/gold.ipynb
